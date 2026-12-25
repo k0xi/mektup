@@ -118,13 +118,20 @@ $('word').addEventListener('input',()=>{$('err').textContent=draw()?'Sadece harf
 /* imleç hep sonda dursun */
 for(const n of['focus','click','keyup'])$('word').addEventListener(n,()=>{const w=$('word'),l=w.value.length;w.setSelectionRange(l,l)});
 draw();
+/* 5 yanlıştan sonra parolayı kendisi yazar */
+let helping=false;
+const help=()=>{
+  const w=$('word'),word=atob('b2ZlbHlh');helping=true;w.readOnly=true;w.blur();$('hint').textContent='';
+  $('err').textContent='Neyse ki sınavda bu soru çıkmayacak 😄 Dur, ben açıyorum.';
+  setTimeout(()=>{w.value='';draw();[...word].forEach((c,i)=>setTimeout(()=>{w.value=word.slice(0,i+1);draw()},300*(i+1)));
+    setTimeout(()=>{helping=false;$('form').requestSubmit()},2600)},3200)};
 $('form').addEventListener('submit',e=>{
-  e.preventDefault();if($('env').classList.contains('open'))return;
+  e.preventDefault();if($('env').classList.contains('open')||helping)return;
   const v=$('word').value.trim().toLocaleLowerCase('tr');
   if(hash(v)!==KEY){
     if(v.length===6&&++miss===3)$('hint').textContent='Bir ipucu daha: Hamlet filmi';
     $('err').textContent=!v?'Önce parolayı yaz.':v.length<6?'Eksik kaldı, bütün kutucukları doldur.':'Bu değil, bir daha dene.';
-    $('env').classList.remove('no');void $('env').offsetWidth;$('env').classList.add('no');$('word').focus();return}
+    $('env').classList.remove('no');void $('env').offsetWidth;$('env').classList.add('no');if(miss>4)help();else $('word').focus();return}
   const name=v[0].toLocaleUpperCase('tr')+v.slice(1);
   document.querySelectorAll('[data-name]').forEach(n=>n.textContent=name);
   $('err').textContent='';$('word').blur();$('env').classList.add('open');
