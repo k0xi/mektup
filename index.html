@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Sana bir mektup</title>
+<meta name="claude:search" content="Parolayla açılan dijital bir mektup. Zarf doğru parolayla açılır, içinden bir sınav başarısı notu çıkar, ardından harflerden örülmüş üç boyutlu bir çiçek buketi gece nehrinin üstünde açar. Buket sürüklenip döndürülür ve yakınlaştırılır. Dijital buket, kutlama kartı, sürpriz site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Italianno&display=swap">
+<style>
+:root{color-scheme:dark;--night:#07140f;--rose:#e9b4bd;--rose2:#d793a0;--wine:#7c1533;--paper:#fcf1ef;--ink:#3b1220;--pale:#fbe9ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--pale);font:18px/1.5 Alegreya,Georgia,serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1,h2{font:400 clamp(46px,9vw,72px)/1 Italianno,"Snell Roundhand",cursive;margin:0;text-wrap:balance}
+section{position:fixed;inset:0;display:grid;place-items:center;align-content:safe center;padding:24px 16px;overflow:auto;transition:opacity .8s,visibility .8s}
+section[hidden]{display:grid;opacity:0;visibility:hidden;pointer-events:none}
+button{font:500 18px/1 Alegreya,Georgia,serif;min-height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--rose);color:var(--ink);cursor:pointer}
+button:hover{background:#f6cdd3}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.env{position:relative;width:min(400px,84vw);aspect-ratio:3/2;perspective:900px;filter:drop-shadow(0 24px 30px #0009)}
+.env>*{position:absolute;inset:0}
+.back{background:#a95f70;border-radius:8px}
+.slip{inset:6% 5% 8%!important;background:var(--paper);border-radius:4px;transition:transform 1.1s .75s cubic-bezier(.3,.8,.3,1)}
+.front{border-radius:8px;overflow:hidden}
+.front i{position:absolute;inset:0;background:var(--rose2);clip-path:polygon(0 0,52% 54%,0 100%)}
+.front i+i{clip-path:polygon(100% 0,48% 54%,100% 100%)}
+.front i+i+i{background:var(--rose);clip-path:polygon(0 100%,46% 47%,50% 45%,54% 47%,100% 100%)}
+.slip{z-index:2}.front{z-index:3}.seal{z-index:5}
+.flap{z-index:4;transform-origin:top;transition:transform .8s .25s ease-in,z-index 0s .85s}
+.flap::before{content:"";position:absolute;inset:0;background:linear-gradient(#f3c8ce,#e3a8b3);clip-path:polygon(0 0,100% 0,54% 58%,50% 60.5%,46% 58%)}
+.seal{inset:auto!important;left:50%!important;top:57%!important;width:76px;height:76px;margin:-38px;transition:transform .35s,opacity .35s}
+.open .seal{transform:scale(1.5);opacity:0}
+.open .flap{transform:rotateX(180deg);z-index:1}
+.open .slip{transform:translateY(-62%)}
+.no{animation:no .4s}
+@keyframes no{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+
+form{display:grid;gap:10px;width:min(340px,84vw);margin-top:34px;text-align:center;transition:opacity .4s}
+.open+form{opacity:0;pointer-events:none}
+label{font-size:20px}
+.six{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.six i{height:58px;border-radius:10px;background:var(--paper);color:var(--ink);font:500 28px/58px Alegreya,Georgia,serif;box-shadow:inset 0 -3px var(--rose2)}
+.six:focus-within i.on{box-shadow:0 0 0 3px var(--rose2),inset 0 -3px var(--wine)}
+.six input{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;color:transparent;caret-color:transparent;font-size:16px;outline:0;cursor:text}
+.six input::selection{background:none}
+form p{margin:0;font-style:italic}
+#hint:empty{display:none}
+#err{min-height:27px;color:#ffc2cb;font-style:normal}
+
+.letter{position:relative;width:min(560px,100%);background:var(--paper);color:var(--ink);padding:clamp(28px,7vw,56px);border-radius:4px;box-shadow:0 30px 60px #000a;transition:transform 1s cubic-bezier(.2,.8,.3,1);overflow:hidden}
+[hidden]>.letter{transform:translateY(60px) scale(.9)}
+.letter p{margin:18px 0 0;font-size:20px;max-width:26em}
+.letter h2{margin-top:14px;color:var(--wine)}
+.letter .to{margin:0;font-style:italic}
+.letter button{margin-top:28px;background:var(--wine);color:#fff}
+.letter button:hover{background:#98203f}
+.letter svg{position:absolute;right:-26px;bottom:-22px;width:170px}
+
+#end{pointer-events:none;align-content:end;text-align:center;padding-bottom:max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent 68%,#07140fd0 88%);transition-delay:0s}
+#end:not([hidden]){transition:opacity 1.6s 3.2s,visibility 0s 3.2s}
+#end p{margin:6px 0 12px;max-width:30em}
+#end h2,#end p{transition:opacity .5s}#end.near{background:none}#end.near :is(h2,p){opacity:0}
+#end button{pointer-events:auto;background:#10261fd9;color:var(--pale);min-height:44px}
+#end button:hover{background:#21443a}
+@media(prefers-reduced-motion:reduce){*,#end:not([hidden]){transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Gece nehrinin üstünde harflerden yapılmış çiçek buketi" role="img"></canvas>
+
+<section id="gate">
+  <div class="env" id="env" aria-hidden="true">
+    <div class="back"></div><div class="slip"></div>
+    <div class="front"><i></i><i></i><i></i></div>
+    <div class="flap" id="flap"></div>
+    <svg class="seal" viewBox="0 0 76 76"><path d="M38 2c9 0 12 5 19 8s13 8 14 17-3 13-2 21-5 15-13 18-11 8-20 8-13-6-20-9S4 57 4 48s3-12 1-20S11 13 19 10 29 2 38 2Z" fill="#7c1533"/><circle cx="38" cy="38" r="25" fill="#93203f"/><path d="M38 24c7 0 12 5 12 12s-5 12-12 12-11-5-11-11 4-9 9-9 8 3 8 7-3 6-6 6-5-2-5-4 2-3 3-3M38 48v9m0-3c4 0 6-2 7-5" fill="none" stroke="#f0b3bf" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </div>
+  <form id="form" autocomplete="off">
+    <label for="word">Bu mektup parolayla açılıyor</label>
+    <div class="six" id="six"><i></i><i></i><i></i><i></i><i></i><i></i><input id="word" type="text" maxlength="6" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-describedby="note err"></div>
+    <p id="note">Not: takma ad</p>
+    <p id="hint" role="status"></p>
+    <button>Mektubu aç</button>
+    <p role="status" id="err"></p>
+  </form>
+</section>
+
+<section id="mail" hidden>
+  <article class="letter">
+    <p class="to">Sevgili <span data-name></span>,</p>
+    <!-- MEKTUP METNİ: burayı istediğin gibi değiştir -->
+    <h2 id="hail" tabindex="-1">Sınavında başarılar!</h2>
+    <p>Şimdi derin bir nefes al, kalemini eline al ve kendine güven. Sakin kal, soruları tek tek geç; gerisi gelir.</p>
+    <p>Şansın bol, zihnin açık olsun.</p>
+    <button id="next">Bir şey daha var</button>
+    <svg viewBox="0 0 170 170" aria-hidden="true"><g fill="none" stroke="#4d7a5c" stroke-width="3"><path d="M150 170C140 120 120 90 92 66M136 122c-20 0-34 8-42 22"/></g><path d="M118 92c18-8 32-2 40 10-16 6-32 4-40-10Z" fill="#6d9c7b"/><g fill="#e59aa8"><ellipse cx="86" cy="38" rx="15" ry="22"/><ellipse cx="112" cy="58" rx="15" ry="22" transform="rotate(72 112 58)"/><ellipse cx="102" cy="88" rx="15" ry="22" transform="rotate(144 102 88)"/><ellipse cx="70" cy="88" rx="15" ry="22" transform="rotate(216 70 88)"/><ellipse cx="60" cy="58" rx="15" ry="22" transform="rotate(288 60 58)"/></g><circle cx="86" cy="66" r="11" fill="#7c1533"/></svg>
+  </article>
+</section>
+
+<section id="end" hidden>
+  <div><h2>Başarılar, <span data-name></span></h2>
+  <p>Bu buket hiç solmaz. Yakınlaştır, neyden yapıldığını gör.</p>
+  <button id="back">Mektuba dön</button></div>
+</section>
+
+<script>
+{
+const KEY=897742605; // parolanın özeti
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h};
+const cv=$('c'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
+const {sin,cos,PI,abs,min,max,sqrt,floor,random}=Math,WATER=-1.74;
+let started=0,yaw=0,pitch=.3,zoom=1,zoomTo=1,scene=null,make=()=>{},miss=0;
+
+/* ---------- akış ---------- */
+const cells=[...document.querySelectorAll('#six i')],draw=()=>{
+  const w=$('word'),only=w.value.replace(/[^\p{L}\p{M}]/gu,''),bad=/\S/.test(w.value.replace(/[\p{L}\p{M}]/gu,''));if(only!==w.value)w.value=only;
+  cells.forEach((c,i)=>{c.textContent=w.value[i]||'';c.classList.toggle('on',i===min(5,w.value.length))});return bad};
+$('word').addEventListener('input',()=>{$('err').textContent=draw()?'Sadece harf yazabilirsin.':'';if($('word').value.length===6)$('form').requestSubmit()});
+/* imleç hep sonda dursun */
+for(const n of['focus','click','keyup'])$('word').addEventListener(n,()=>{const w=$('word'),l=w.value.length;w.setSelectionRange(l,l)});
+draw();
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();if($('env').classList.contains('open'))return;
+  const v=$('word').value.trim().toLocaleLowerCase('tr');
+  if(hash(v)!==KEY){
+    if(v.length===6&&++miss===3)$('hint').textContent='Bir ipucu daha: Hamlet filmi';
+    $('err').textContent=!v?'Önce parolayı yaz.':v.length<6?'Eksik kaldı, bütün kutucukları doldur.':'Bu değil, bir daha dene.';
+    $('env').classList.remove('no');void $('env').offsetWidth;$('env').classList.add('no');$('word').focus();return}
+  const name=v[0].toLocaleUpperCase('tr')+v.slice(1);
+  document.querySelectorAll('[data-name]').forEach(n=>n.textContent=name);
+  $('err').textContent='';$('word').blur();$('env').classList.add('open');
+  make=()=>{if(gl&&!scene)scene=build(v,name)};document.fonts.load('60px Italianno',name).catch(()=>{});setTimeout(make,calm?60:3000);
+  setTimeout(()=>{$('gate').hidden=true;$('mail').hidden=false;$('hail').focus({preventScroll:true})},calm?50:1900);
+});
+$('next').onclick=()=>{make();$('mail').hidden=true;$('end').hidden=false;started=performance.now();zoomTo=1};
+$('back').onclick=()=>{$('end').hidden=true;$('mail').hidden=false;started=0;zoomTo=1};
+
+/* ---------- döndür / yakınlaştır ---------- */
+const pts=new Map();let gap=0;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);gap=0});
+cv.addEventListener('pointermove',e=>{
+  const o=pts.get(e.pointerId);if(!o||!started)return;
+  if(pts.size===1){yaw+=(e.clientX-o.clientX)*.007/sqrt(zoom);pitch=max(-.1,min(1.1,pitch+(e.clientY-o.clientY)*.005/sqrt(zoom)))}
+  pts.set(e.pointerId,e);
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap)zoomTo=max(1,min(7,zoomTo*d/gap));gap=d}
+});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);gap=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(started)zoomTo=max(1,min(7,zoomTo*Math.exp(-e.deltaY*.002)))},{passive:false});
+cv.addEventListener('dblclick',()=>{if(started)zoomTo=zoomTo>1.5?1:4});
+
+if(gl){
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,'precision highp float;'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+  gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k)}
+  return{p,u,a:k=>gl.getAttribLocation(p,k)}};
+
+/* gökyüzü, ağaçlar, nehir */
+const bg=prog(`attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0,1);}`,`
+varying vec2 v;uniform float T,A,W,G;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){
+  vec2 q=vec2(v.x*A,v.y);float d=q.y-W;vec2 m=vec2(-A*.6,.68);vec3 c;
+  vec3 low=vec3(.13,.27,.235),top=vec3(.016,.055,.05);
+  if(d>0.){
+    c=mix(low,top,smoothstep(0.,1.15,d));
+    vec2 g=q*24.,id=floor(g);float r=h(id);
+    float st=smoothstep(.13,.0,length(fract(g)-.2-.6*vec2(h(id+3.),h(id+7.))))*step(.86,r)*(.55+.45*sin(T*(1.+r)+r*90.));
+    c+=st*smoothstep(.1,.7,d)*vec3(1.,.93,.88);
+    float md=length(q-m);c+=vec3(.95,.85,.78)*(smoothstep(.088,.08,md)*(.82+.18*n(q*26.))+.16*exp(-md*3.6));
+    float t1=.10+.10*n(vec2(q.x*2.3,1.))+.035*n(vec2(q.x*11.,4.))+.018*n(vec2(q.x*40.,9.));
+    float t2=.03+.17*n(vec2(q.x*1.7+8.,2.))*smoothstep(.2,1.3,abs(q.x))+.03*n(vec2(q.x*17.,6.));
+    c=mix(c,vec3(.06,.145,.125),smoothstep(.006,-.006,d-t1));
+    c=mix(c,vec3(.024,.07,.06),smoothstep(.006,-.006,d-t2));
+  }else{
+    float k=1./(.06-d);
+    float w=n(vec2(q.x*k*.7+T*.12,k*3.-T*.35))*.6+n(vec2(q.x*k*1.8-T*.2,k*7.+T*.5))*.4;
+    c=mix(vec3(.05,.12,.105),vec3(.012,.04,.036),smoothstep(0.,-.75,d));
+    c+=vec3(.10,.16,.145)*smoothstep(.55,.85,w)*exp(d*1.6);
+    c+=vec3(.75,.62,.56)*smoothstep(.5,.8,w)*exp(-pow((q.x-m.x)/(.07-d*.2),2.))*.65*exp(d*1.2);
+  }
+  c+=vec3(.42,.12,.18)*G*.55*exp(-dot(q-vec2(0,.2),q-vec2(0,.2))*2.6);
+  gl_FragColor=vec4(c+(h(q*900.)-.5)*.012,1);
+}`);
+const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+
+/* süzülen yapraklar */
+const fall=prog(`attribute float i;uniform float T,A,H;varying float r;varying vec3 c;
+float h(float n){return fract(sin(n*91.7)*4375.5);}
+void main(){float a=h(i),b=h(i+50.),s=.5+h(i+9.);float y=1.15-mod(T*.045*s+b*2.4,2.4);
+gl_Position=vec4((a*2.2-1.1)+sin(T*.5*s+i)*.07/A,y,0,1);gl_PointSize=H*.022*s;r=T*(a-.5)*1.6+i;c=mix(vec3(.93,.56,.64),vec3(.6,.14,.27),h(i+3.));}`,`
+varying float r;varying vec3 c;void main(){vec2 p=gl_PointCoord-.5;p=mat2(cos(r),-sin(r),sin(r),cos(r))*p;p.x*=1.7+.8*sin(r*1.3);p.y+=p.x*p.x*.8;float d=length(p);if(d>.44)discard;gl_FragColor=vec4(c*(.65+p.y+.3),smoothstep(.44,.38,d)*.9);}`);
+const ids=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ids);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(34).map((_,i)=>i+1),gl.STATIC_DRAW);
+
+/* harf noktaları */
+const pt=prog(`attribute vec3 p,c,s;uniform float T,B,Y,P,Z,H,CY,A,D,R,F,HD;uniform vec4 O;varying vec3 col;varying float g;
+vec2 rot(vec2 v,float a){return vec2(v.x*cos(a)-v.y*sin(a),v.x*sin(a)+v.y*cos(a));}
+void main(){vec3 q=p;float sz=s.x*O.w;
+if(F>-5.){q=vec3(p.x*cos(F),p.y,abs(p.x)*sin(F));q.yz=rot(q.yz,-.5);q.xy=rot(q.xy,HD);}
+else{float e=clamp(B*1.9-s.z*.9,0.,1.);e=1.-pow(1.-e,3.);float a=s.z*61.+p.y*9.;
+ vec3 o=vec3(cos(a)*(1.5+s.z*2.),${WATER}+.02,sin(a)*1.6);q=mix(o,p,e);q.xz=rot(q.xz,(1.-e)*2.6);q.y+=sin(e*3.14)*.5;sz*=.35+.65*e;if(e<=0.)sz=0.;}
+q=q*O.w+O.xyz;q.xz=rot(q.xz,Y);
+if(R>.5){q.y=${WATER}*2.-q.y;q.x+=sin(q.y*13.+T*1.8)*.035;sz*=1.75;}
+q.y-=CY;q.yz=rot(q.yz,P);float w=D-q.z;
+gl_Position=vec4(q.x*2.2*Z/A,q.y*2.2*Z,(w*24.4-19.2)/23.6,w);
+gl_PointSize=min(sz*H*1.1*Z/w,200.);col=c;g=s.y;}`,`
+uniform sampler2D X;uniform float R;varying vec3 col;varying float g;
+void main(){vec2 p=gl_PointCoord;vec3 c=col;if(g<62.5&&length(p-.5)>.5)discard;if(g<61.5){float a=texture2D(X,(vec2(mod(g,8.),floor(g/8.))+p)/8.).r;c=mix(col*.68,col*1.4+.06,a);}
+gl_FragColor=vec4(c,R>.5?.3:1.);}`);
+
+function build(word,name){
+  /* harf atlası */
+  const at=document.createElement('canvas');at.width=at.height=512;const x=at.getContext('2d'),map={};
+  x.fillStyle='#000';x.fillRect(0,0,512,512);x.fillStyle='#fff';x.font='800 58px ui-monospace,Menlo,monospace';x.textAlign='center';x.textBaseline='middle';
+  const gi=ch=>{if(!(ch in map)){const n=min(61,Object.keys(map).length);map[ch]=n;x.fillText(ch,n%8*64+32,floor(n/8)*64+33)}return map[ch]};
+  const v=[],G=.027;
+  const L=[-.42,.72,.55];
+  const mix=(a,b,t)=>a.map((k,i)=>k+(b[i]-k)*t);
+  const put=(p,c,size,glyph,del)=>v.push(p[0],p[1],p[2],c[0],c[1],c[2],size,glyph,del);
+  /* f(u,w)->[x,y,z] yüzeyini harflerle döşe */
+  const sheet=(f,nu,nw,col,txt,del,size=G*1.55)=>{
+    for(let j=0;j<nw;j++)for(let i=0;i<nu;i++){
+      const u=(i+.5)/nu,w=(j+.5)/nw,p=f(u,w);if(!p)continue;
+      const a=f(min(.999,u+.01),w)||p,b=f(u,min(.999,w+.01))||p;
+      const s=[a[0]-p[0],a[1]-p[1],a[2]-p[2]],t=[b[0]-p[0],b[1]-p[1],b[2]-p[2]];
+      const n=[s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0]],l=Math.hypot(...n)||1;
+      const li=abs(n[0]*L[0]+n[1]*L[1]+n[2]*L[2])/l;
+      const c=col(u,w,li);put(p,c,size,gi(txt[(i+j*3)%txt.length]),del+random()*.12)}
+  };
+  /* bir çiçeği yönüne oturt */
+  const seat=(d,r,k,spin=0)=>{const q=abs(d[1])>.98?[1,0,0]:[0,1,0];
+    let a=[d[1]*q[2]-d[2]*q[1],d[2]*q[0]-d[0]*q[2],d[0]*q[1]-d[1]*q[0]];const l=Math.hypot(...a);a=a.map(i=>i/l);
+    const b=[a[1]*d[2]-a[2]*d[1],a[2]*d[0]-a[0]*d[2],a[0]*d[1]-a[1]*d[0]],cs=cos(spin),sn=sin(spin);
+    return p=>{if(!p)return p;const X=(p[0]*cs-p[2]*sn)*k,Z=(p[0]*sn+p[2]*cs)*k,Y=p[1]*k+r;
+      return[a[0]*X+d[0]*Y+b[0]*Z,a[1]*X+d[1]*Y+b[1]*Z+.22,a[2]*X+d[2]*Y+b[2]*Z]}};
+  const dir=(t,f)=>[sin(t)*sin(f),cos(t),sin(t)*cos(f)];
+
+  const rose=(d,k,pal,del)=>{const S=seat(d,.62,k,random()*6),N=17;
+    for(let i=0;i<N;i++){const t=i/(N-1),a0=i*2.4,R=.1+.86*t**1.15,h=.92-.42*t,sp=1.5-.62*t,cu=.03+.34*t*t;
+      const f=(u,w)=>{const e=u*2-1,ww=w*(1-.2*e**4)*(1+.03*sin(e*5+i)),r=R*(.3+.7*sin(min(1,ww*1.15)*PI/2))+cu*ww**4,a=a0-e*sp*(.55+.45*sqrt(ww));
+        return S([r*cos(a),h*ww-cu*.75*ww**5,r*sin(a)])};
+      const nu=max(6,floor(R*sp*2*k/G)),nw=max(8,floor((h+cu)*1.05*k/G));
+      sheet(f,nu,nw,(u,w,li)=>{const edge=w>.88?.42:0,s=(.16+.86*w**1.5)*(.5+.62*li)+edge;return mix(pal[0],pal[1],min(1,.12+w*.75+t*.2)).map(q=>q*s)},word,del)}
+  };
+  const lily=(d,k,del)=>{const S=seat(d,.72,k,random()*6);
+    for(let i=0;i<6;i++){const a=i*PI/3,wd=i%2?.3:.23,ca=cos(a),sa=sin(a);
+      const f=(u,w)=>{const e=u*2-1,b=wd*sin(PI*w**.72)**.8*e,r=.06+1.02*w-.1*w**4,y=.5*sin(w*1.9)-.16*w**3-.35*e*e*wd+(i%2?.02:0);return S([r*ca-b*sa,y,r*sa+b*ca])};
+      sheet(f,floor(wd*2.1*k/G),floor(1.4*k/G),(u,w,li)=>{const e=abs(u*2-1);let c=mix([.93,.3,.5],[1,.9,.9],min(1,e**1.7*1.05+w**5*.5));
+        if(e<.12)c=[1,.72,.78];if(w>.14&&w<.55&&e<.75&&random()<.13)c=[.5,.06,.2];return c.map(q=>q*(.42+.7*li))},'başarılar',del);
+      const q=a+.5,cq=cos(q),sq=sin(q);
+      for(let j=0;j<18;j++){const w=j/17;put(S([.24*w*cq,.1+.52*w,.24*w*sq]),[.62,.78,.5],G*.6,62,del)}
+      for(let j=0;j<5;j++){const w=(j-2)/2*.045;put(S([.24*cq-w*sq,.64,.24*sq+w*cq]),[.55,.2,.1],G*1.1,62,del)}}
+  };
+  const leaf=(d,k,del,sh)=>{const S=seat(d,.5,k,PI/2*0);
+    sheet((u,w)=>{const e=1-u*2,b=.27*sin(PI*w**.85)*e;return S([b,w*1.15,-.38*w*w+.25*abs(b)])},floor(.5*k/G),floor(1.2*k/G),
+      (u,w,li)=>{const e=abs(u*2-1),r=e<.1||abs((w*9+e*2)%1)<.16?1.3:1;return[.2,.44,.29].map(q=>q*sh*r*(.45+.7*li))},'şans',del)};
+
+  const pink=[[.42,.04,.17],[1,.56,.68]],wine=[[.2,.01,.06],[.8,.13,.28]],blush=[[.72,.34,.36],[1,.86,.82]];
+  rose(dir(.1,0),.5,pink,.42);
+  [[pink,'r'],[0,'l'],[wine,'r'],[blush,'r'],[0,'l'],[wine,'r']].forEach(([p,t],i)=>{const d=dir(.76,i*PI/3+.52);t==='r'?rose(d,.47,p,.3+i*.03):lily(d,.6,.5+i*.03)});
+  [blush,pink,0,wine,pink,0,blush,wine,0,pink].forEach((p,i)=>{const d=dir(1.38,i*PI/5+.1);p?rose(d,.42,p,.12+i*.02):lily(d,.54,.4)});
+  for(let i=0;i<15;i++)leaf(dir(1.3+(i%2)*.12,i*PI*2/15+.2),.86,.2,.8+(i%3)*.15);
+  for(let i=0;i<12;i++)leaf(dir(.42+(i%3)*.33,i*2.4+.2),.5,.2,.95);
+  /* unutmabeni dalları */
+  for(let i=0;i<46;i++){const d=dir(.15+1.45*sqrt(random()),i*2.4),r=1.12+random()*.3,S=seat(d,r,1),m=i%3?[.62,.7,.98]:[1,.95,.9];
+    for(let j=0;j<12;j++)put(d.map((q,n)=>q*(.7+(r-.7)*j/12)+(n===1?.22:0)),[.3,.5,.36],G*.55,62,.6);
+    for(let j=0;j<5;j++){const a=j*1.257;put(S([.036*cos(a),0,.036*sin(a)]),m,G*1.7,gi('✿'),.68)}
+    put(S([0,.015,0]),[1,.8,.35],G,62,.68)}
+  /* kâğıt */
+  const cone=(ph,top,sh,rr)=>sheet((u,w)=>{const a=u*2*PI,y=.32-w*1.46+(1-w)**3*(top*sin(a*5+ph)+.07*sin(a*9+ph)),r=(.15+(.95)*(1-w)**.8)*rr;
+    const q=r*(1+.055*sin(a*17+ph)*(.4+w));return[q*sin(a),y,q*cos(a)]},230,54,(u,w,li)=>{const s=(.66+.62*li)*(1-.18*w)*sh;return[1*s,.9*s,.87*s]},'başarılar ',0,G*1.65);
+  cone(0,.13,.97,1);cone(2.2,.1,.8,.93);
+  sheet((u,w)=>{const a=u*2*PI,r=.15+.3*w**1.3;const q=r*(1+.12*sin(a*11));return[q*sin(a),-1.12-w*.5+.03*sin(a*7),q*cos(a)]},78,20,(u,w,li)=>[1,.9,.87].map(q=>q*(.6+.6*li)),'başarılar ',0,G*1.65);
+  /* kurdele */
+  const sat=(u,w,li)=>[.66,.09,.24].map(q=>q*(.5+.95*li)+(abs(w-.5)<.06?.1:0));
+  sheet((u,w)=>{const a=u*2*PI;return[.21*sin(a),-1.05-w*.13,.21*cos(a)]},50,6,sat,word,.72);
+  for(const s of[-1,1]){
+    sheet((u,w)=>{const e=w*2-1,b=.2*sin(PI*min(1,u**.8*.86+.06));return[s*.62*u,-1.1+e*b*1.15+.14*u,.26+.13*sin(PI*u)*(1-e*e)]},30,19,sat,word,.78);
+    sheet((u,w)=>[s*(.05+.24*w+(u-.5)*.13),-1.14-.5*w-(w>.9?abs(u-.5)*.12:0),.27+.05*sin(w*7+s)+.05*w],7,22,sat,word,.76)}
+  sheet((u,w)=>{const a=u*2*PI,b=w*PI;return[.075*sin(b)*cos(a),-1.1+.075*cos(b),.31+.06*sin(b)*sin(a)]},14,8,sat,word,.8);
+  /* isim etiketi */
+  const tw=150,th=66,tc=document.createElement('canvas');tc.width=tw;tc.height=th;const t=tc.getContext('2d',{willReadFrequently:true});
+  t.fillStyle='#fff';t.fillRect(0,0,tw,th);t.fillStyle='#000';t.textAlign='center';t.textBaseline='middle';let fs=58;do t.font=(fs-=2)+'px Italianno,cursive';while(t.measureText(name).width>tw-34);t.fillText(name,tw/2+6,th/2+3);
+  const px=t.getImageData(0,0,tw,th).data,q=.0052,ca=cos(-.2),sa=sin(-.2);
+  for(let j=0;j<th;j++)for(let i=0;i<tw;i++){
+    const cut=min(j,th-1-j);if(i+cut<13)continue;if(Math.hypot(i-13,j-th/2)<4)continue;
+    const k=px[(j*tw+i)*4]/255,X=i*q,Y=(th/2-j)*q;put([.3+X*ca-Y*sa,-1.34+X*sa+Y*ca,.5],mix([.42,.05,.16],[1,.93,.9],k),q*1.6,63,.85+random()*.1)}
+  for(let i=0;i<26;i++){const w=i/25;put([.04+.32*w,-1.12-.23*w-.05*sin(w*PI),.36+.14*w],[.95,.8,.7],.013,63,.84)}
+
+  /* kelebek */
+  const b0=v.length/9;
+  for(let i=-24;i<=24;i++)for(let j=-22;j<=24;j++){const X=i/24,Y=j/24,ax=abs(X);
+    const up=((ax-.46)*.8+(Y-.4)*.6)**2/.34+((ax-.46)*-.6+(Y-.4)*.8)**2/.12,lo=((ax-.33)**2)/.12+((Y+.36)**2)/.2,m=min(up,lo);
+    if(ax<.05&&abs(Y)<.5)put([X,Y,0],[.12,.09,.1],.06,63,0);
+    else if(m<1){const vein=abs((Math.atan2(Y,ax)*4)%1)<.1;put([X,Y,0],m>.76?(random()<.16?[.95,.95,1]:[.06,.08,.17]):mix([.75,.9,1],[.2,.42,.92],min(1,m*1.5)).map(k=>k*(vein?.6:1)),.062,gi('uç'[(i+j&1)]),0)}}
+  const data=new Float32Array(v),buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,at);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  return{buf,b0,b1:v.length/9-b0};
+}
+
+let shown=0,last=0,slow=0,cap=2;
+const frame=now=>{
+  requestAnimationFrame(frame);if(document.hidden)return;
+  if(last){slow=slow*.95+min(100,now-last)*.05;if(slow>40&&cap>1&&started&&now-started>1500){cap-=.25;slow=0}}last=now;
+  $('end').classList.toggle('near',zoomTo>1.4);
+  const dpr=min(cap,devicePixelRatio||1),w=floor(cv.clientWidth*dpr),h=floor(cv.clientHeight*dpr);if(!w||!h)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);
+  const T=calm?4:now/1000,A=w/h,S=max(5.3,3.5/A),D=S*1.1;
+  const target=started?(calm?1:min(1,(now-started)/5200)):0;shown=started?target:max(0,shown-.02);
+  zoom+=(zoomTo-zoom)*.12;const zk=min(1,(zoom-1)/2),CY=-.52+zk*1.25;
+  if(!started)pitch+=(.3-pitch)*.05;
+  const hz=max(-.8,(WATER+.52)*2/S+.16)*(1+zk*.8);
+
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  gl.useProgram(bg.p);gl.bindBuffer(gl.ARRAY_BUFFER,quad);let a=bg.a('p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  gl.uniform1f(bg.u.T,T);gl.uniform1f(bg.u.A,A);gl.uniform1f(bg.u.W,hz);gl.uniform1f(bg.u.G,shown);gl.drawArrays(gl.TRIANGLES,0,3);
+
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  if(scene&&shown>0){
+    gl.enable(gl.DEPTH_TEST);gl.useProgram(pt.p);gl.bindBuffer(gl.ARRAY_BUFFER,scene.buf);
+    const u=pt.u,ats=['p','c','s'].map(pt.a),bind=k=>ats.forEach((l,i)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,36*k,i*12)});
+    const put=(k,n)=>gl.uniform1f(u[k],n);
+    put('T',T);put('B',shown);put('P',pitch);put('Z',zoom);put('H',h);put('CY',CY);put('A',A);put('D',D);put('F',-9);put('HD',0);
+    put('Y',yaw+(calm?0:.42*sin(T*.32)));gl.uniform4f(u.O,0,calm?0:.03*sin(T*.9),0,1);
+    if(zoom<2.5){bind(3);put('R',1);gl.drawArrays(gl.POINTS,0,floor(scene.b0/3));gl.clear(gl.DEPTH_BUFFER_BIT)}
+    bind(1);put('R',0);gl.drawArrays(gl.POINTS,0,scene.b0);
+    const e=max(0,shown*2.6-1.6);put('Y',0);
+    if(e>0)for(let i=0;i<6;i++){const t=T*(.22+i*.025)+i*1.9,rx=min(1.55,S*A*.42)*(.72+.05*i);
+      put('F',.35+.95*sin(T*(7+i)+i*2));put('HD',-.6*cos(t)+.3*sin(t*2));
+      gl.uniform4f(u.O,rx*sin(t)*(2-e),.75+.75*sin(t*1.7+i*1.3)+(1-e)*2,.75+.55*cos(t),.1+.02*(i%3));gl.drawArrays(gl.POINTS,scene.b0,scene.b1)}
+    gl.disable(gl.DEPTH_TEST);
+    ats.forEach(l=>gl.disableVertexAttribArray(l));
+  }
+  gl.useProgram(fall.p);gl.bindBuffer(gl.ARRAY_BUFFER,ids);a=fall.a('i');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,1,gl.FLOAT,false,0,0);
+  gl.uniform1f(fall.u.T,T);gl.uniform1f(fall.u.A,A);gl.uniform1f(fall.u.H,h);gl.drawArrays(gl.POINTS,0,34);
+};
+requestAnimationFrame(frame);
+}
+}
+</script></body></html>
